@@ -57,6 +57,14 @@ target_sources(offline_ui_test PRIVATE "${TAB5_ROOT}/main/spi_tool.c" "${TAB5_RO
 target_sources(offline_ui_test PRIVATE "${TAB5_ROOT}/main/i2c_result.c")
 target_include_directories(offline_ui_test PRIVATE "${TAB5_ROOT}/tests/spi_host")
 target_link_libraries(offline_ui_test PRIVATE lvgl_host)
+add_executable(gas_surprise_test "${TAB5_ROOT}/tests/gas_surprise_test.c" "${TAB5_ROOT}/main/gas_surprise.c")
+target_include_directories(gas_surprise_test PRIVATE "${TAB5_ROOT}/main")
+target_compile_options(gas_surprise_test PRIVATE -Wall -Wextra -Werror)
+add_executable(bme688_ui_test "${TAB5_ROOT}/tests/bme688_ui_test.c" "${TAB5_ROOT}/main/bme688_tool.c"
+    "${TAB5_ROOT}/main/bme68x_vendor/bme68x.c" "${TAB5_ROOT}/main/gas_surprise.c")
+target_include_directories(bme688_ui_test PRIVATE "${TAB5_ROOT}/tests/i2c_host")
+target_compile_options(bme688_ui_test PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(bme688_ui_test PRIVATE lvgl_host)
 '@ | Set-Content -LiteralPath (Join-Path $build "CMakeLists.txt")
 
 & $cmake -S $build -B "$build/out" -G Ninja "-DTAB5_ROOT=$($root.Replace('\', '/'))" "-DCMAKE_C_COMPILER=$Compiler" "-DCMAKE_MAKE_PROGRAM=$ninja" -DCMAKE_BUILD_TYPE=Debug
@@ -70,12 +78,16 @@ if ($SpiOnly -or $I2cOnly) {
 }
 & $cmake --build "$build/out" -j 1
 if ($LASTEXITCODE) { throw "Host UI build failed." }
-$executable = Join-Path $build "out/offline_ui_test.exe"
-if (-not (Test-Path -LiteralPath $executable)) { $executable = Join-Path $build "out/offline_ui_test" }
 $testArgs = @()
 if ($SpiOnly) { $testArgs += '--spi-only' }
 if ($I2cOnly) { $testArgs += '--i2c-only' }
 if ($Snapshots) { $testArgs += $build }
-& $executable @testArgs
-if ($LASTEXITCODE) { throw "Host UI checks failed with exit code $LASTEXITCODE." }
+$tests = @('offline_ui_test')
+if (-not $SpiOnly) { $tests += @('gas_surprise_test', 'bme688_ui_test') }
+foreach ($test in $tests) {
+    $executable = Join-Path $build "out/$test.exe"
+    if (-not (Test-Path -LiteralPath $executable)) { $executable = Join-Path $build "out/$test" }
+    if ($test -eq 'offline_ui_test') { & $executable @testArgs } else { & $executable }
+    if ($LASTEXITCODE) { throw "$test failed with exit code $LASTEXITCODE." }
+}
 if ($Snapshots) { Write-Host "PPM screenshots: $build" }

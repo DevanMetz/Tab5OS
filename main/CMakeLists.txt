@@ -3,6 +3,7 @@ idf_component_register(SRCS "main.c" "storage_io.c" "capture_data.c" "capture_vi
 target_sources(${COMPONENT_LIB} PRIVATE "udp_tool.c" "resistor_tool.c" "resistor_data.c" "ipv4_data.c" "payload_clipboard.c" "uart_data.c")
 target_sources(${COMPONENT_LIB} PRIVATE "modbus_rtu_tool.c")
 target_sources(${COMPONENT_LIB} PRIVATE "i2c_result.c" "i2c_register.c")
+target_sources(${COMPONENT_LIB} PRIVATE "bme688_tool.c" "gas_surprise.c" "bme68x_vendor/bme68x.c")
 
 target_sources(${COMPONENT_LIB} PRIVATE "http_transport.c")
 target_sources(${COMPONENT_LIB} PRIVATE "network_ping.c" "network_resolver.c")

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="770" viewBox="0 0 1200 770">
+<rect width="1200" height="770" fill="#f4f7fa"/>
+<g font-family="Arial, sans-serif" fill="#172738">
+<text x="55" y="58" font-size="34" font-weight="bold">Tab5 ↔ DFRobot Fermion BME688</text>
+<text x="55" y="91" font-size="21">I²C wiring diagram · schematic, not a physical pin-order diagram</text>
+<rect x="55" y="145" width="370" height="350" rx="20" fill="#e3edf8" stroke="#67839c" stroke-width="3"/>
+<text x="80" y="190" font-size="28" font-weight="bold">Tab5 Grove / Port A</text>
+<text x="80" y="224" font-size="19">Use a HY2.0-4P breakout or cable</text>
+<rect x="775" y="145" width="370" height="350" rx="20" fill="#e3f5ed" stroke="#668e7d" stroke-width="3"/>
+<text x="800" y="190" font-size="28" font-weight="bold">Fermion BME688</text>
+<text x="800" y="224" font-size="19">Use its labeled I²C connection</text>
+<g stroke-width="9" fill="none" stroke-linecap="round">
+<path d="M405 335 H795" stroke="#81909e"/><path d="M405 395 H615 V455 H795" stroke="#263645"/>
+<path d="M615 455 V555" stroke="#263645"/><path d="M795 275 H735 V555" stroke="#db4f40"/>
+</g>
+<g font-size="22" font-weight="bold"><text x="80" y="283">Yellow · G53 · SDA</text><text x="80" y="343">White · G54 · SCL</text><text x="80" y="403">Black · GND</text><text x="80" y="461" fill="#a43329">Red · 5 V: leave disconnected</text>
+<text x="815" y="283">+ / VIN · 3.3 V</text><text x="815" y="343">C · SCL</text><text x="815" y="403">D · SDA</text><text x="815" y="463">− / GND</text></g>
+<path d="M405 275 H520 V405 H795" stroke="#e4b80c" stroke-width="9" fill="none" stroke-linecap="round"/>
+<circle cx="615" cy="455" r="8" fill="#263645"/>
+<rect x="470" y="555" width="385" height="105" rx="15" fill="#fff" stroke="#8393a1" stroke-width="3"/>
+<text x="493" y="590" font-size="24" font-weight="bold">Regulated 3.3 V supply</text>
+<text x="552" y="635" font-size="22">GND</text><text x="707" y="635" font-size="22">+3.3 V</text>
+<text x="55" y="710" font-size="20">Power off before wiring. Verify connector pinout. Do not connect 5 V to SDA or SCL.</text>
+<text x="55" y="741" font-size="18">Grounds join at the dot; other crossing lines do not connect. Grove 5 V is off in Tab5 OS.</text>
+</g></svg>

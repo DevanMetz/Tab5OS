@@ -121,6 +121,7 @@ These features are implemented on `main`; a checked item does not mean that ever
 - [x] Milwaukee weather plus a static time/date screensaver with hourly and daily forecasts
 - [x] GPIO control and eight-channel ADC oscilloscope with frequency/duty measurement, persistent calibration, and SD capture
 - [x] External Grove I2C scan, 100/400 kHz reads of 1-32 bytes, one-byte watch/SD capture, saved-read copy into Byte Lab, and gated write on G53/G54
+- [x] [BME688 environment app](docs/bme688.md) for the DFRobot Fermion sensor (physical hardware verification pending)
 - [x] [UART1 and onboard RS-485 terminal](docs/serial-terminal.md) with separate transmit/display formats, explicit line endings, exact byte history, clipboard paste/frozen RX copy, and SD capture
 - [x] Bounded SPI2 master console with selectable mode/clock, explicit M5-Bus chip-select, and saved RX copy into Byte Lab
 - [x] G6 PWM and bounded single-pulse generator with isolated LEDC resources and automatic timeout

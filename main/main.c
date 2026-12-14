@@ -42,6 +42,7 @@
 #include "wol_tool.h"
 #include "wol_data.h"
 #include "subnet_tool.h"
+#include "bme688_tool.h"
 #include "udp_tool.h"
 #include "subnet_data.h"
 #include "resistor_tool.h"
@@ -6764,6 +6765,14 @@ static void subnet_clicked(lv_event_t *event)
     subnet_tool_show(content);
 }
 
+static void bme688_clicked(lv_event_t *event)
+{
+    (void)event;
+    clear_content();
+    if (!shared_i2c_pins_available()) return;
+    bme688_tool_show(content);
+}
+
 static void udp_clicked(lv_event_t *event)
 {
     (void)event;
@@ -8558,6 +8567,7 @@ static const app_definition_t launcher_apps[] = {
     {LV_SYMBOL_UPLOAD, "UDP Console", 0x5E35B1, udp_clicked, udp_tool_stop, 3, 7},
     {LV_SYMBOL_BARS, "Resistor Lab", 0x8D6E34, resistor_clicked, resistor_tool_stop, 0, 8},
     {LV_SYMBOL_LIST, "RTU Frames", 0x1565C0, modbus_rtu_clicked, modbus_rtu_tool_stop, 1, 8},
+    {LV_SYMBOL_TINT, "BME688", 0x00897B, bme688_clicked, bme688_tool_stop, 2, 8},
 };
 
 static void launcher_app_clicked(lv_event_t *event)

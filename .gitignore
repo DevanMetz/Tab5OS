@@ -1,4 +1,6 @@
 build/
+# Local flash backups, partition dumps and test executables.
+/tmp/
 managed_components/
 sdkconfig
 .ccache/
