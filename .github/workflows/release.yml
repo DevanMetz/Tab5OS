@@ -396,6 +396,8 @@ jobs:
         shell: bash
         env:
           MINIMUM_PREDECESSOR: v0.5.1
+          # Newer ESP-Hosted manifests reference Kconfig symbols absent from the locked SDK.
+          IDF_COMPONENT_CHECK_NEW_VERSION: "0"
         run: |
           set -o pipefail
           . "$IDF_PATH/export.sh"
