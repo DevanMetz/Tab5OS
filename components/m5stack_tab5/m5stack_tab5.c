@@ -831,8 +831,6 @@ esp_codec_dev_handle_t bsp_audio_codec_speaker_init(void)
     }
     assert(i2s_data_if);
 
-    const audio_codec_gpio_if_t* gpio_if = audio_codec_new_gpio();
-
     i2c_master_bus_handle_t i2c_bus_handle = bsp_i2c_get_handle();
     audio_codec_i2c_cfg_t i2c_cfg          = {
                  .port       = BSP_I2C_NUM,
@@ -841,11 +839,6 @@ esp_codec_dev_handle_t bsp_audio_codec_speaker_init(void)
     };
     const audio_codec_ctrl_if_t* i2c_ctrl_if = audio_codec_new_i2c_ctrl(&i2c_cfg);
     BSP_NULL_CHECK(i2c_ctrl_if, NULL);
-
-    esp_codec_dev_hw_gain_t gain = {
-        .pa_voltage        = 5.0,
-        .codec_dac_voltage = 3.3,
-    };
 
     es8388_codec_cfg_t es8388_cfg = {
         .codec_mode  = ESP_CODEC_DEV_WORK_MODE_DAC,
@@ -1296,28 +1289,6 @@ err:
 }
 
 #include "esp_lcd_st7123.h"
-
-// ST7123 触摸坐标打印回调函数
-static void st7123_touch_callback(esp_lcd_touch_handle_t tp)
-{
-    uint16_t touch_x[10];
-    uint16_t touch_y[10];
-    uint16_t touch_strength[10];
-    uint8_t touch_cnt = 0;
-
-    // 读取触摸数据
-    esp_err_t ret = esp_lcd_touch_read_data(tp);
-    if (ret == ESP_OK) {
-        // 获取触摸坐标
-        bool pressed = esp_lcd_touch_get_coordinates(tp, touch_x, touch_y, touch_strength, &touch_cnt, 10);
-
-        if (pressed && touch_cnt > 0) {
-            for (int i = 0; i < touch_cnt; i++) {
-                printf("ST7123 Touch %d: x=%d, y=%d, strength=%d\n", i, touch_x[i], touch_y[i], touch_strength[i]);
-            }
-        }
-    }
-}
 
 // ST7123 vendor specific initialization commands
 static const st7123_lcd_init_cmd_t st7123_vendor_specific_init_default[] = {
