@@ -17,10 +17,11 @@ Start with a serial log and the System page. Record the firmware version/commit,
 
 ## Boot loop, blank display, or touch failure
 
+- Check the serial boot log for the project name `tab5_os`, app version, ELF hash and loaded partition address. If the project name differs, identify the installed firmware before choosing a recovery image. Include these lines in a bug report after removing private data.
 - Capture ROM-to-failure logs. `Starting Tab5 OS` proves the pure startup checks passed, not that hardware passed.
 - Confirm the log selects a known ILI9881C/GT911 or ST7121/ST7123 path. Treat fallback/unknown touch-controller messages as a hardware gate failure.
 - Do not re-enable LVGL software rotation or experimental PPA drawing to work around another problem; both were disabled for measured memory/rendering faults on the native portrait display.
-- Use an app-only flash only with the current partition table. Otherwise use a complete source flash; use the factory image only when deliberate credential/internal-data erasure is acceptable.
+- If the [app-only check](install-recovery.md#app-only-update) stops, inspect the installed layout and boot selection. A complete source flash can make old files inaccessible. A factory image erases internal data and settings.
 
 ## Wi-Fi or BLE unavailable
 

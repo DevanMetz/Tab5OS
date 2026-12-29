@@ -16,26 +16,36 @@ Replace `COM7` below with the port shown by Windows Device Manager.
 Read the table before an app-only update if the tablet's flash history is unknown. The read is non-destructive:
 
 ```powershell
-python -m esptool --chip esp32p4 -p COM7 read-flash 0x8000 0x1000 .\partition-table.bin
+python -m esptool --chip esp32p4 -p COM7 read_flash 0x8000 0x1000 .\partition-table.bin
 python (Join-Path $env:IDF_PATH 'components/partition_table/gen_esp32part.py') .\partition-table.bin
 ```
 
 Compare the result with the [current flash layout](compatibility.md#hardware-and-flash-layout). Some earlier tablets have a `factory` app at `0x20000`, 4 MiB OTA slots at `0x420000` and `0x820000`, and `storage` at `0xc40000`. The current layout has no factory app, uses 6 MiB OTA slots, and places `storage` at `0xc20000`.
 
-Do not use the app-only wrapper to migrate a legacy layout: writing `0x20000` updates its factory slot, which may not be the selected boot slot. A complete source flash changes the partition table but does not relocate old internal SPIFFS files. If those files matter, retain the old layout until you have a verified backup and migration plan. The factory image installs the current layout by erasing the entire internal flash.
+The app-only wrapper refuses the legacy layout. A complete source flash changes the partition table but does not relocate old internal SPIFFS files. If those files matter, retain the old layout until you have a verified backup and migration plan. The factory image installs the current layout by erasing the entire internal flash.
 
 ## App-only update
 
-Use this only when the installed device already has Tab5 OS's current partition table and System reports active `ota_0` at `0x20000`. It preserves NVS settings and internal storage.
+Use this path to replace a working Tab5 OS app on the current layout. Back up important data first. **This writes the running slot in place.** An interruption can leave it unbootable. The wrapper leaves the bootloader, partition table, OTA metadata, other app, NVS and SPIFFS untouched. Use a separate recovery plan if the bootloader, flash settings or partition layout must change.
 
-The wrapper always writes `0x20000`; it does not read the installed table or select the active slot. If System reports another app address, including current-layout `ota_1` at `0x620000` or legacy `ota_0` at `0x420000`, the wrapper updates a different slot. Other USB app offsets require an explicitly verified installed address, slot capacity and backup plan; do not guess an offset from another tablet.
+1. Before entering download mode, open **System**. Record **Running app** (label, address and capacity) and **ELF SHA-256**. Let any OTA update finish validation. Close the serial monitor and USB mirror.
+2. Enter download mode and run the check below. It builds this checkout, reads the device and resets it on success. It issues no flash writes.
 
 ```powershell
-# Confirm the current partition table and active ota_0 at 0x20000 first.
-.\tools\flash_idf.ps1 -Port COM7
+.\tools\flash_idf.ps1 -Port COM7 -CheckOnly
 ```
 
-The wrapper builds the project and writes `build\tab5_os.bin` at the current app offset (`0x20000`). Do not use an app-only flash after changing the bootloader, partition table, flash settings, or OTA layout.
+3. Compare the printed OTA selection and **installed** ELF prefix with System. [OTA metadata](https://docs.espressif.com/projects/esp-idf/en/v5.4.2/esp32p4/api-reference/system/ota.html) gives the configured boot choice. The bootloader can fall back to a different image. Stop if the values disagree or the running app is unknown.
+4. Re-enter download mode. Run only the command for the confirmed 6144 KB slot.
+
+| Running app in System | Command |
+| --- | --- |
+| `ota_0` at `0x20000` | `.\tools\flash_idf.ps1 -Port COM7 -RunningSlot ota_0` |
+| `ota_1` at `0x620000` | `.\tools\flash_idf.ps1 -Port COM7 -RunningSlot ota_1` |
+
+Omitting `-RunningSlot` still requests `ota_0`. Every app write repeats the checks on the same USB connection used for the transfer. It requires a standard unencrypted 16 MiB ESP32-P4, matching build and installed partition tables, a settled OTA selection matching the requested slot, and a `tab5_os` app there. The local `build\tab5_os.bin` must fit and pass image integrity checks. After esptool verifies the transfer and resets the tablet, compare System with the **local** ELF prefix.
+
+If a check fails, the tablet may remain in download mode. Reset it to inspect the boot log. Empty, damaged or pending OTA records block an app-only write. A failed transfer may have already changed flash. Preserve the error and [check the layout](#check-the-installed-partition-table) before retrying. Do not use `-Full` to bypass a refused write.
 
 ## Complete source flash
 

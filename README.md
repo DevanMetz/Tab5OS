@@ -54,14 +54,13 @@ Building does not require a connected tablet. For faster Windows rebuilds, put t
 .\tools\build_idf.ps1
 ```
 
-Before flashing, [read the installed partition table](docs/install-recovery.md#check-the-installed-partition-table) and check the active partition/address in System. Replace `COM7` with your device's port.
-
-> **The app-only wrapper always writes `0x20000`; it does not detect the installed layout or active slot.** Use the command below only with the current partition table and active `ota_0` at `0x20000`. A legacy tablet may instead have a factory app at `0x20000` and active `ota_0` at `0x420000` with a 4 MiB capacity; the wrapper would update its factory slot. Do not assume `0x420000` applies to another tablet.
+For an app-only USB update, record **Running app** and **ELF SHA-256** in System. Close the serial monitor, enter download mode and replace `COM7` with your port. Check the target without writing flash.
 
 ```powershell
-# Confirm the current partition table and active ota_0 at 0x20000 first.
-.\tools\flash_idf.ps1 -Port COM7
+.\tools\flash_idf.ps1 -Port COM7 -CheckOnly
 ```
+
+Compare the printed slot, address and installed ELF prefix with System. If they agree, follow [App-only update](docs/install-recovery.md#app-only-update) for that slot. The wrapper rejects legacy layouts, unsettled OTA updates and apps from other projects.
 
 Complete source flashes (`idf.py flash` or the wrapper's `-Full`) also rewrite the bootloader, partition table and initial OTA metadata. A layout change does not migrate internal files. Follow [Install and recovery](docs/install-recovery.md) with a verified backup and migration plan before choosing that path.
 

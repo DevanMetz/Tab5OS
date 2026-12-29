@@ -11,8 +11,8 @@ Tab5 OS targets the 16 MiB M5Stack Tab5 with ESP32-P4 and the onboard ESP32-C6 h
 | Bootloader | `0x2000` | through `0x7fff` | Update only through a complete source flash or factory image. |
 | Partition table | `0x8000` | `0x1000` | App-only installs require this current layout. |
 | OTA metadata | `0xf000` | `0x2000` | Managed by ESP-IDF. |
-| OTA app 0 | `0x20000` | 6 MiB | Current app-only USB offset. |
-| OTA app 1 | `0x620000` | 6 MiB | Alternate rollback slot. |
+| OTA app 0 | `0x20000` | 6 MiB | Default USB app target when System and OTA both select `ota_0`. |
+| OTA app 1 | `0x620000` | 6 MiB | Use `-RunningSlot ota_1` only when System and OTA both select `ota_1`. |
 | Internal SPIFFS `storage` | `0xc20000` | `0x3e0000` | Preserved by app-only and full source flashes when the layout is unchanged. |
 
 An app-only image is compatible only when the installed partition table, flash mode, bootloader expectations, and application offset already match. A 16 MiB factory image contains bootloader, partition table, initial OTA data, and app at those offsets and fills every other byte with erased `0xff`; writing it at offset zero deliberately removes every prior flash setting and internal file.

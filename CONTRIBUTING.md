@@ -36,7 +36,9 @@ These smoke checks are a starting point. Before a PR, run the parser, UI or prot
 
 For optional real LVGL UI checks, install native Clang, CMake and Ninja on PATH, then run `./tools/test_offline_ui.ps1 -Snapshots`. This builds the Debug host library used by the focused UI runners. [Testing](docs/testing.md#offline-and-peripheral-ui) lists their prerequisites and coverage; several adapters require Windows.
 
-Flashing is a separate step. Follow [Install and recovery](docs/install-recovery.md), including the installed partition table and active-slot check. The app-only wrapper always writes `0x20000` and does not detect a legacy layout.
+After building in the ESP-IDF shell, run `python tests/flash_app_test.py` to exercise the real image and esptool writer against simulated flash. Run `./tests/flash_idf_test.ps1` to check the PowerShell modes without an SDK or tablet.
+
+For a physical update, follow [Install and recovery](docs/install-recovery.md#app-only-update). Use `-CheckOnly` first and confirm that System agrees with the reported slot and installed ELF prefix.
 
 ## Before changing code
 

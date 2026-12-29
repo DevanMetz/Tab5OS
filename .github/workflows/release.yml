@@ -25,6 +25,9 @@ jobs:
           fi
       - name: Test relay
         run: node --test relay/worker.test.mjs
+      - name: Test USB flash wrapper modes
+        shell: pwsh
+        run: ./tests/flash_idf_test.ps1
       - name: Test storage helper
         run: |
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I main main/storage_io.c tests/storage_io_test.c -o "$RUNNER_TEMP/storage_io_test"
@@ -405,6 +408,7 @@ jobs:
           PROJECT_VER="${REF_VERSION:0:22}-${GITHUB_SHA:0:8}"
           idf.py set-target esp32p4
           idf.py -D PROJECT_VER="$PROJECT_VER" build
+          python3 tests/flash_app_test.py
           idf.py size | tee build/image-size.txt
           {
             echo '### Firmware size'
